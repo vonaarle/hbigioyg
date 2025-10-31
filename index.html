@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>TEEJA Codex Decoder</title>
+  <style>
+    body {
+      font-family: 'Courier New', monospace;
+      background-color: #0f0f23;
+      color: #e0e0ff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+    h1 {
+      color: #00ffff;
+      margin-bottom: 10px;
+    }
+    textarea {
+      width: 90%;
+      max-width: 600px;
+      height: 100px;
+      margin: 10px 0;
+      background-color: #1a1a2e;
+      color: #e0e0ff;
+      border: 1px solid #444;
+      padding: 10px;
+      resize: none;
+    }
+    button {
+      margin: 5px;
+      padding: 10px 20px;
+      background-color: #3f3fff;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #5f5fff;
+    }
+  </style>
+</head>
+<body>
+  <h1>🧿 TEEJA Codex Decoder</h1>
+  <textarea id="inputText" placeholder="Paste encoded message here..."></textarea>
+  <button onclick="decode()">Decode</button>
+  <textarea id="outputText" placeholder="Decoded message will appear here..." readonly></textarea>
+
+  <script>
+    const greekToLatin = {
+      Α: "A", Β: "B", Ε: "E", Γ: "G", Δ: "D", Λ: "L", Μ: "M",
+      Ν: "N", Ο: "O", Π: "P", Σ: "S", Τ: "T", Χ: "X", Ψ: "Y", Ζ: "Z",
+      Η: "H", Φ: "F", Ξ: "X", Ρ: "R"
+    };
+
+    const semanticMap = {
+      "Ξ7ΦΛ9Γ": "EXFILTRATE",
+      "ΤΑ": "AT",
+      "8Η1ΡΖ": "HOURS"
+    };
+
+    function removeHeaderSeal(text) {
+      return text.slice(6).trim(); // assumes 5-char header + space
+    }
+
+    function removePhantomPadding(text) {
+      return text.replace(/(.{4})./g, "$1");
+    }
+
+    function reverseSemanticSubstitution(text) {
+      let result = text;
+      for (let code in semanticMap) {
+        result = result.replaceAll(code, semanticMap[code]);
+      }
+      return result;
+    }
+
+    function reverseGreekDrift(text) {
+      return text.split("").map(char =>
+        greekToLatin[char] || char
+      ).join("");
+    }
+
+    function decode() {
+      let input = document.getElementById("inputText").value;
+      let body = removeHeaderSeal(input);
+      let cleaned = removePhantomPadding(body);
+      cleaned = reverseSemanticSubstitution(cleaned);
+      cleaned = reverseGreekDrift(cleaned);
+      document.getElementById("outputText").value = cleaned;
+    }
+  </script>
+</body>
+</html>
